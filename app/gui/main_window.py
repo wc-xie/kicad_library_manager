@@ -3,12 +3,11 @@ MainWindow — the root QMainWindow for the KiCad Library Manager.
 """
 from __future__ import annotations
 
-import subprocess
 from collections import Counter
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QAction, QDragEnterEvent, QDropEvent, QKeySequence
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QDesktopServices, QDragEnterEvent, QDropEvent, QKeySequence
 from PySide6.QtWidgets import (
     QFileDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
     QSizePolicy, QStatusBar, QToolBar, QVBoxLayout, QWidget,
@@ -17,25 +16,22 @@ from PySide6.QtWidgets import (
 from app.config import AppConfig
 from app.gui.component_table import ComponentTable
 from app.gui.batch_dialog import BatchDialog
-from app.gui.conflict_dialog import ConflictDialog
+from app.gui.cad_dialog import CadDialog
+from app.importer.cad import EXT
 from app.gui.edit_dialog import EditDialog
 from app.gui.easyeda_dialog import EasyedaDialog
 from app.importer.easyeda import normalize_number
 from app.gui.group_dialog import AssignGroupDialog, ManageGroupsDialog
-from app.gui.import_dialog import ImportDialog
 from app.gui.migration_wizard import MigrationWizard
 from app.gui.project_dialog import (
     AssignProjectDialog, BomExportDialog, ManageProjectsDialog,
 )
 from app.gui.settings_dialog import SettingsDialog
 from app.gui.sidebar import LibrarySidebar
-from app.gui.workers import ImportWorker
 from app.importer.migration_scanner import MigrationScanner
-from app.importer.zip_inspector import ZipInspector
 from app.library.inventory import LibraryInventory
 from app.library.library_manager import LibraryManager
 from app.models.component import ComponentRecord
-from app.models.results import ImportResult
 from app.parsers.sexp import SExpParseError
 
 
@@ -46,8 +42,6 @@ class MainWindow(QMainWindow):
         self._config = config
         self._manager = LibraryManager(config)
         self._inventory = LibraryInventory(self._manager)
-        self._inspector = ZipInspector()
-        self._worker: ImportWorker | None = None
 
         # Active sidebar filter state
         self._sidebar_kind: str = "all"
@@ -77,6 +71,11 @@ class MainWindow(QMainWindow):
         toolbar.setMovable(False)
         self.addToolBar(toolbar)
 
+        cad = QAction("Find CAD…", self)
+        cad.setShortcut(QKeySequence("Ctrl+Shift+F"))
+        cad.setToolTip("SnapEDA, Ultra Librarian and EasyEDA · Search and add missing resources")
+        cad.triggered.connect(lambda: self._show_cad())
+        toolbar.addAction(cad)
         self._easyeda_action = QAction("EasyEDA…", self)
         self._easyeda_action.setShortcut(QKeySequence("Ctrl+L"))
         self._easyeda_action.setToolTip("Search EasyEDA by LCSC number and download KiCad files")
@@ -196,12 +195,12 @@ class MainWindow(QMainWindow):
             edit_act = menu.addAction("Edit…")
             edit_act.triggered.connect(self._on_edit)
             refresh = menu.addAction("Update from EasyEDA…")
-            refresh.setEnabled(self._worker is None)
             refresh.triggered.connect(lambda: self._show_easyeda(target=records[0]))
             menu.addSeparator()
 
+        cad = menu.addAction(f"Find CAD for Selected ({len(records)})…")
+        cad.triggered.connect(lambda: self._show_cad(records))
         batch = menu.addAction(f"Batch Update Selected ({len(records)})…")
-        batch.setEnabled(self._worker is None)
         batch.triggered.connect(lambda: self._show_batch(records))
         menu.addSeparator()
 
@@ -219,7 +218,7 @@ class MainWindow(QMainWindow):
         del_act.triggered.connect(self._on_delete)
 
         menu.addSeparator()
-        open_act = menu.addAction("Open Library Folder in Finder")
+        open_act = menu.addAction("Open Library Folder")
         open_act.triggered.connect(self._on_open_finder)
 
         menu.exec(self._table.viewport().mapToGlobal(pos))
@@ -230,33 +229,39 @@ class MainWindow(QMainWindow):
 
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
         if event.mimeData().hasUrls():
-            if any(u.toLocalFile().lower().endswith(".zip")
+            if any(Path(u.toLocalFile()).suffix.lower() in (*EXT, ".zip")
                    for u in event.mimeData().urls()):
                 event.acceptProposedAction()
 
     def dropEvent(self, event: QDropEvent) -> None:
-        for url in event.mimeData().urls():
-            path = Path(url.toLocalFile())
-            if path.suffix.lower() == ".zip":
-                self._start_import(path)
-                break
+        files = [Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
+        if files:
+            event.acceptProposedAction()
+            self._show_cad(paths=files)
 
-    # ------------------------------------------------------------------ #
-    # Actions — import / migrate / settings
-    # ------------------------------------------------------------------ #
+    def _show_cad(self, scope=None, paths=None):
+        initial = scope[0].mpn if scope else self._search_box.text().strip()
+        dialog = CadDialog(self._manager, self._records, self, scope, initial)
+        if paths:
+            QTimer.singleShot(0, lambda: dialog.stage(paths, auto_new=len(paths) == 1))
+        dialog.exec()
+        self._refresh_table()
+        if dialog.summary:
+            self._status.showMessage(dialog.summary)
+        dialog.deleteLater()
 
     def _on_batch(self) -> None:
         self._show_batch(self._records)
 
     def _show_batch(self, records) -> None:
-        if self._worker is not None:
-            return
         dlg = BatchDialog(self._manager, records, parent=self)
         dlg.exec()
         self._refresh_table()
         if dlg.summary:
             self._status.showMessage(dlg.summary)
         dlg.deleteLater()
+        if dlg.find_cad:
+            self._show_cad(records)
 
     def _on_easyeda(self) -> None:
         try:
@@ -266,8 +271,6 @@ class MainWindow(QMainWindow):
         self._show_easyeda(initial=initial)
 
     def _show_easyeda(self, target=None, initial="") -> None:
-        if self._worker is not None:
-            return
         dialog = EasyedaDialog(self._manager, self._records, target, initial, parent=self)
         if dialog.exec() == EasyedaDialog.DialogCode.Accepted:
             self._refresh_table()
@@ -276,68 +279,11 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
     def _on_import(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Open KiCad Component ZIP",
-            str(Path.home() / "Downloads"), "ZIP files (*.zip)"
-        )
-        if path:
-            self._start_import(Path(path))
-
-    def _start_import(self, zip_path: Path) -> None:
-        try:
-            contents = self._inspector.inspect(zip_path)
-        except Exception as exc:
-            QMessageBox.critical(self, "Invalid ZIP", str(exc))
-            return
-
-        already_exists = self._manager.has_symbol(contents.candidate_mpn)
-        dlg = ImportDialog(contents, already_exists=already_exists, parent=self)
-        if dlg.exec() != ImportDialog.DialogCode.Accepted:
-            return
-
-        mpn = dlg.confirmed_mpn
-        overwrite = dlg.overwrite
-
-        if self._manager.has_symbol(mpn) and not overwrite:
-            conflict = ConflictDialog(mpn, parent=self)
-            if conflict.exec() != ConflictDialog.DialogCode.Accepted:
-                return
-            overwrite = conflict.overwrite
-
-        self._status.showMessage(f"Importing {mpn}…")
-        self._worker = ImportWorker(
-            manager=self._manager,
-            config=self._config,
-            zip_path=zip_path,
-            confirmed_mpn=mpn,
-            sym_entry=dlg.selected_sym_entry,
-            mod_entry=dlg.selected_mod_entry,
-            model_entry=dlg.selected_model_entry,
-            overwrite=overwrite,
-        )
-        self._easyeda_action.setEnabled(False)
-        self._batch_action.setEnabled(False)
-        self._worker.finished.connect(self._on_import_finished)
-        self._worker.start()
-
-    def _on_import_finished(self, result: ImportResult) -> None:
-        if result.success:
-            parts = []
-            if result.written_sym:   parts.append("symbol")
-            if result.written_mod:   parts.append("footprint")
-            if result.written_model: parts.append("3D model")
-            msg = f"✓ Imported {result.mpn} ({', '.join(parts)})"
-            if result.warnings:
-                msg += "  ⚠ " + "; ".join(result.warnings)
-            self._status.showMessage(msg)
-        else:
-            err = "; ".join(result.errors)
-            self._status.showMessage(f"✗ Import failed: {err}")
-            QMessageBox.critical(self, "Import Failed", err)
-        self._refresh_table()
-        self._worker = None
-        self._easyeda_action.setEnabled(True)
-        self._batch_action.setEnabled(True)
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, "Add KiCad downloads", str(Path.home() / "Downloads"),
+            "KiCad files (*.zip *.kicad_mod *.kicad_sym *.step *.stp *.STEP *.STP);;All files (*)")
+        if paths:
+            self._show_cad(paths=[Path(p) for p in paths])
 
     def _on_edit(self) -> None:
         rec = self._table.selected_record()
@@ -458,7 +404,7 @@ class MainWindow(QMainWindow):
         self._table.set_filter(text)
 
     def _on_open_finder(self) -> None:
-        subprocess.Popen(["open", str(self._manager.library_root)])
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._manager.library_root)))
 
     # ------------------------------------------------------------------ #
     # Data refresh

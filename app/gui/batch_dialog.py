@@ -56,6 +56,7 @@ class BatchDialog(QDialog):
         self.plans = []
         self.worker = None
         self.summary = ""
+        self.find_cad = False
         self.setWindowTitle("Batch Update · EasyEDA")
         self.resize(970, 590)
         layout = QVBoxLayout(self)
@@ -115,6 +116,10 @@ class BatchDialog(QDialog):
         self.toggle = QPushButton("Select none")
         self.toggle.clicked.connect(self._toggle)
         buttons.addWidget(self.toggle)
+        self.more = QPushButton("Find CAD by MPN…")
+        self.more.setAutoDefault(False)
+        self.more.clicked.connect(self._more)
+        buttons.addWidget(self.more)
         buttons.addStretch()
         self.close_btn = QPushButton("Close")
         self.close_btn.clicked.connect(self.reject)
@@ -213,7 +218,7 @@ class BatchDialog(QDialog):
     def _start(self, plans):
         if self.worker or plans == []:
             return
-        for widget in (*self.checks.values(), self.preview_btn, self.apply_btn, self.table, self.toggle):
+        for widget in (*self.checks.values(), self.more, self.preview_btn, self.apply_btn, self.table, self.toggle):
             widget.setEnabled(False)
         self.progress.setRange(0, 0)
         self.progress.show()
@@ -237,7 +242,7 @@ class BatchDialog(QDialog):
         self.worker = None
         job.deleteLater()
         self.progress.hide()
-        for widget in (*self.checks.values(), self.preview_btn, self.close_btn, self.table):
+        for widget in (*self.checks.values(), self.more, self.preview_btn, self.close_btn, self.table):
             widget.setEnabled(True)
         self.close_btn.setText("Close")
         if job.error:
@@ -262,6 +267,11 @@ class BatchDialog(QDialog):
             self.status.setText(self.summary)
             self.plans = []
             self.preview_btn.setText("Check again")
+
+    def _more(self):
+        if not self.worker:
+            self.find_cad = True
+            self.accept()
 
     def reject(self):
         if self.worker:

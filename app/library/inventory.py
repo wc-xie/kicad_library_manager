@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from app.library.library_manager import LibraryManager
 from app.library.classification import classify
-from app.library.supplements import apply_details, load_details
+from app.library.supplements import apply_details, load_details, load_sources
 from app.models.component import ComponentRecord, ComponentSource
 from app.parsers.mod_file import FootprintFile
 from app.parsers.sexp import SExpParseError
@@ -91,6 +91,7 @@ class LibraryInventory:
         for mpn, entry in metadata.components.items():
             if entry.get("easyeda", {}).get("number") or entry.get("jlc_no") or entry.get("LCSC"):
                 records.setdefault(mpn, ComponentRecord(mpn=mpn))
+        sources = load_sources(self._mgr.updates_dir)
         details = load_details(self._mgr.updates_dir, strict=read_cloud)
         for mpn, rec in records.items():
             rec.groups = metadata.get_groups_for(mpn)
@@ -99,7 +100,7 @@ class LibraryInventory:
             info = entry.get("easyeda", {})
             number = rec.jlc_no or info.get("number") or entry.get("jlc_no") or entry.get("LCSC")
             rec.jlc_no = str(number or "").strip()
-            if info or (rec.symbol_library and rec.symbol_library != self._mgr.library_name):
+            if info or rec.symbol_library.startswith("EasyEDA-"):
                 rec.source = ComponentSource.EASYEDA
                 # A standalone footprint or STEP file has no symbol properties.
                 if not rec.has_symbol:
@@ -118,6 +119,15 @@ class LibraryInventory:
                         rec.jlc_no = SymbolDefinition(fp.node).jlc_no()
                 except (OSError, ValueError, IndexError, SExpParseError):
                     pass
+            rec.asset_sources = sources.get(mpn, {})
+            if rec.asset_sources:
+                labels = set(rec.asset_sources.values())
+                if rec.source == ComponentSource.EASYEDA:
+                    labels.add(rec.source.value)
+                try:
+                    rec.source = ComponentSource(next(iter(labels))) if len(labels) == 1 else ComponentSource.MIXED
+                except ValueError:
+                    rec.source = ComponentSource.UNKNOWN
             apply_details(rec, details)
             rec.category = classify(rec, rec.catalog)
 

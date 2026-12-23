@@ -33,6 +33,18 @@ def load_details(directory: Path, *, strict: bool = False) -> dict:
     return details
 
 
+def load_sources(directory: Path) -> dict:
+    sources = {}
+    for path in sorted(directory.glob("sources-*.json")):
+        try:
+            for row in json.loads(path.read_text(encoding="utf-8")):
+                if all(isinstance(row[k], str) for k in ("mpn", "kind", "source")):
+                    sources.setdefault(row["mpn"], {})[row["kind"]] = row["source"]
+        except (TypeError, ValueError, OSError, KeyError) as exc:
+            logging.warning("Unreadable source record %s: %s", path, exc)
+    return sources
+
+
 def apply_details(record: ComponentRecord, details: dict) -> None:
     number = record.jlc_no.upper().strip()
     if number.isascii() and number.isdigit():

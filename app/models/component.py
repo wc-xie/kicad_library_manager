@@ -11,6 +11,8 @@ class ComponentSource(Enum):
     UNKNOWN = "Unknown"
     MIGRATED = "Migrated"
     EASYEDA = "EasyEDA"
+    LOCAL = "Local"
+    MIXED = "Mixed"
 
 
 @dataclass
@@ -35,6 +37,7 @@ class ComponentRecord:
     category: str = ""
     footprint_ref: str = ""
     symbol_library: str = ""
+    asset_sources: dict[str, str] = field(default_factory=dict)
     reference: str = ""
 
 

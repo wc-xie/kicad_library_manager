@@ -81,11 +81,16 @@ class LibraryManager:
     def updates_dir(self) -> Path:
         return self.library_root / "EasyEDA-Updates" / self.library_name
 
+    @property
+    def archive_zips(self) -> bool:
+        return self._config.archive_zips
+
     def supplements(self) -> list[SymLibraryFile]:
         if self._supplements is None:
             self._supplements = [
                 SymLibraryFile.load(p)
-                for p in sorted(self.updates_dir.glob("EasyEDA-*.kicad_sym"))
+                for pattern in ("EasyEDA-*.kicad_sym", "CAD-*.kicad_sym")
+                for p in sorted(self.updates_dir.glob(pattern))
             ]
         return self._supplements
 

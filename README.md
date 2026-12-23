@@ -1,6 +1,19 @@
-# KiCad Library Manager
+# KiCad Library Manager 1.2.0
 
-使用 Python 3.12 和 PySide6 开发。通过 [easyeda2kicad](https://github.com/uPesy/easyeda2kicad.py) 1.0.1 转换符号和封装，下载 STEP 模型。联网检索只提交输入的 LCSC 编号给 EasyEDA 和 JLCPCB，下载 3D 时另向 EasyEDA 请求对应模型。预览直接使用本次查询的 CAD 数据。
+## 多来源检索和增量导入
+
+macOS Apple Silicon 和 Windows x64 均提供 ZIP 便携包。在 Windows 解压整个目录后运行 `KiCad Library Manager.exe`。首次启动请在 **Settings…** 选择库根目录并保存。现有的配置继续生效。默认使用主目录中的 `Documents/KiCad Library`。
+
+1. **Find CAD…**（⌘⇧F 或 Ctrl+Shift+F）列出缺少符号、封装或 STEP 的记录。可从主表多选后用右键限定范围，也可从 **Batch Update… → Find CAD by MPN…** 进入。
+2. 点选缺项或输入型号、厂商、关键词。**SnapEDA ↗** 和 **Ultra Librarian ↗** 会在系统浏览器中打开供应商检索，按网站提示登录或验证并下载 KiCad 6+ 的 ZIP 或 STEP。管理器无需两家 API key，不读取账号、Cookie 或浏览器历史。**Search JLCPCB** 在应用内显示型号、厂商、封装等结果，双击可暂存 EasyEDA 资源。
+3. 启用 **Watch new files in Downloads** 后，窗口打开期间会在本机检查下载目录里新出现且已稳定的 ZIP 和 CAD 文件。也可直接拖入多个文件、用 **Add files…** 选取文件、用 **Scan folder…** 扫描一层目录，或用 **Saved ZIPs** 重查库内 `source` 目录。云端文件须先在本机可读。支持 `.kicad_sym`、`.kicad_mod`、`.step`、`.stp` 和含有这些文件的 ZIP。请将包含多个独立型号的包拆分后导入。
+4. **Match missing parts online…** 经确认后会把范围内缺件记录的立创编号或型号交给 JLCPCB / EasyEDA 检索。只有唯一精确匹配才自动暂存。可从两个供应商的下载文件继续补齐同一型号。不会自动向两家网站批量发请求。
+5. 在 **Import review** 核对目标、来源、封装和引脚。选择右侧各类资源或跳过，使用 **Set target** 将别名对应至已有 MPN。多个候选需要人工选择。只有缺项允许勾选，批量扫描不默认导入未知型号。符号和封装为简化图，STEP 为可拖动的边线预览。引脚与焊盘编号冲突时拒绝组合，请在 KiCad 再核对几何尺寸和方向。
+6. 点击 **Add selected** 后才写入。写入前重新扫描，排他创建文件。停止后保留已成功的项目，失败原因见 **Details**。保留已有符号库、封装、模型和 `metadata.json`，不会自动改动已有封装的模型引用。
+
+新增封装与 STEP 写入 `<库名>.pretty` 和 `3dmodels`。新符号写入 `EasyEDA-Updates/<库名>/CAD-*.kicad_sym`，需要在 KiCad 符号库表中单独注册。该目录中的 `sources-*.json` 保存每个新增资源的来源、文件名和输入摘要，鼠标悬停主表 Source 列可查看来源。开启 ZIP 存档时原包会用带内容摘要的文件名另存到 `source`。单独的 EasyEDA 编辑器仍可在用户明确勾选并确认后替换资料或文件。
+
+使用 Python 3.12 和 PySide6 开发。通过 [easyeda2kicad](https://github.com/uPesy/easyeda2kicad.py) 1.0.1 转换符号和封装，下载 STEP 模型。单件 LCSC 检索提交输入的编号给 EasyEDA 和 JLCPCB，下载 3D 时另向 EasyEDA 请求对应模型。预览直接使用本次查询的 CAD 数据。
 
 ## 在软件内使用
 
@@ -46,8 +59,10 @@ uv pip install -r requirements.txt
 macOS 打包使用仓库内的 PyInstaller 配置，生成 `dist/KiCad Library Manager.app`。
 
 ```sh
-uv pip install pyinstaller==6.22.3
+uv pip install "pyinstaller>=6.11,<7"
 .venv/bin/python -m PyInstaller "KiCad Library Manager.spec"
 ```
+
+Windows 在 Python 3.12 x64 下使用同一个 spec 构建，保留完整的 `dist/KiCad Library Manager` 目录。仓库的 **Build Windows** 工作流会运行测试并启动构建出的程序验证版本。
 
 第三方依赖 easyeda2kicad 使用 [AGPL-3.0](https://github.com/uPesy/easyeda2kicad.py/blob/master/LICENSE)。

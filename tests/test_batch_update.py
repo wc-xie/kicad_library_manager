@@ -171,7 +171,7 @@ class BatchTests(unittest.TestCase):
         outside = tempfile.TemporaryDirectory()
         self.addCleanup(outside.cleanup)
         self.manager.models_dir.rmdir()
-        self.manager.models_dir.symlink_to(outside.name)
+        self.manager.models_dir.symlink_to(outside.name, target_is_directory=True)
         result, = self.apply(self.check())
         self.assertTrue(result.errors)
         self.assertEqual(list(Path(outside.name).iterdir()), [])

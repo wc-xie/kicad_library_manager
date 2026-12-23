@@ -207,6 +207,9 @@ class SymLibraryFile:
     # Persistence
     # ------------------------------------------------------------------ #
 
+    def as_bytes(self) -> bytes:
+        return _parser.serialize(self._tree).encode("utf-8")
+
     def save(self, path: Path | None = None) -> None:
         dest = path or self.source_path
         if dest is None:

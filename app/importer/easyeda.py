@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit
 
 from app.parsers.mod_file import FootprintFile
@@ -24,6 +24,7 @@ _INVALID_NAME = re.compile(r'[\x00-\x1f\x7f/\\:*?"<>|{}$]')
 
 def validate_name(name: str) -> None:
     if (not name or name.startswith(".") or name != name.strip()
+            or name.endswith(".") or PureWindowsPath(name).is_reserved()
             or _INVALID_NAME.search(name) or len(name.encode()) > 220):
         raise ValueError("Enter a valid library name without path separators or special characters.")
 

@@ -1,3 +1,4 @@
+import sys
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import copy_metadata
@@ -31,7 +32,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -44,14 +45,15 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     name='KiCad Library Manager',
 )
-app = BUNDLE(
-    coll,
-    name='KiCad Library Manager.app',
-    icon=None,
-    info_plist={'CFBundleShortVersionString': '1.1.0', 'CFBundleVersion': '110'},
-    bundle_identifier='org.kicad-library-manager.desktop',
-)
+if sys.platform == "darwin":
+    app = BUNDLE(
+        coll,
+        name='KiCad Library Manager.app',
+        icon=None,
+        info_plist={'CFBundleShortVersionString': '1.2.0', 'CFBundleVersion': '120'},
+        bundle_identifier='org.kicad-library-manager.desktop',
+    )

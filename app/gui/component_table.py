@@ -86,6 +86,8 @@ class ComponentTableModel(QAbstractTableModel):
             return self._display(rec, col)
 
         if role == Qt.ItemDataRole.ToolTipRole:
+            if col == _COL_SRC and rec.asset_sources:
+                return "\n".join(f"{k.capitalize()} · {v}" for k, v in rec.asset_sources.items())
             if col == _COL_CAT:
                 return rec.catalog or rec.category
             if col == _COL_SYM and rec.symbol_library:

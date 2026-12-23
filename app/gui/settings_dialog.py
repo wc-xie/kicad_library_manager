@@ -6,11 +6,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFileDialog,
+    QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QMessageBox,
     QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
 )
 
 from app.config import AppConfig
+from app.importer.easyeda import validate_name
 
 
 class SettingsDialog(QDialog):
@@ -86,7 +87,16 @@ class SettingsDialog(QDialog):
             self._root_edit.setText(path)
 
     def _save(self) -> None:
-        self._config.library_root = Path(self._root_edit.text())
+        root = Path(self._root_edit.text().strip()).expanduser()
+        try:
+            validate_name(self._lib_name_edit.text().strip())
+            if not root.is_absolute():
+                raise ValueError("Choose an absolute library path.")
+            root.mkdir(parents=True, exist_ok=True)
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, "Library settings", str(exc))
+            return
+        self._config.library_root = root
         self._config.kicad_sym_lib_name = self._lib_name_edit.text().strip()
         self._config.path_variable_name = self._var_edit.text().strip()
         self._config.archive_zips = self._archive_check.isChecked()

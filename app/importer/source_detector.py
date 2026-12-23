@@ -24,16 +24,16 @@ class SourceDetector:
         """
         for name in namelist:
             lower = name.lower()
-            if "importguide" in lower:
+            if any(marker in lower for marker in ("importguide", "snapeda", "snapmagic")):
                 return ComponentSource.SNAPEDA
-            if "how-to-import" in lower or "howtoimport" in lower:
+            if lower.startswith("ul_") or any(m in lower for m in ("how-to-import", "howtoimport", "ultralibrarian", "ultra librarian")):
                 return ComponentSource.ULTRA_LIBRARIAN
 
         for name in namelist:
             parts = Path(name).parts
             for part in parts:
                 pl = part.lower()
-                if pl in ("kicad", "kicad6"):
+                if pl in ("kicad", "kicad6", "kicad7", "kicad8", "kicad9", "kicad10"):
                     return ComponentSource.ULTRA_LIBRARIAN
                 if pl == "footprints.pretty":
                     return ComponentSource.SNAPEDA
