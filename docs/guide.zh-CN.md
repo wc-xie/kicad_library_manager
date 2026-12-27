@@ -4,6 +4,8 @@
 
 截图使用演示库。首次体验时，打开 **Settings**，在 **Library root path** 选择空文件夹，将 **KiCad library name** 填为 `Demo`，**KiCad path variable** 填为 `DEMO_ROOT`，点击 **OK**。接入已有库时，请使用原有库名和路径变量。
 
+全新安装默认使用系统文档目录下的 `KiCad Library` 文件夹，库名为 `MyLibrary`，路径变量为 `KLM_ROOT`。已保存的配置优先。若之前一直使用旧版默认值且未保存过设置，请在导入前通过 **Settings** 选回原有目录、库名和路径变量。
+
 ## 1. 按立创编号导入单个元件
 
 ![EasyEDA 显示 C16581 的符号和封装预览](images/easyeda.png)

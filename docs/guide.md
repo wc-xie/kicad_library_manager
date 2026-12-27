@@ -4,6 +4,8 @@
 
 The screenshots use a demo library. For a first run, open **Settings**, choose an empty **Library root path**, set **KiCad library name** to `Demo` and **KiCad path variable** to `DEMO_ROOT`. Click **OK**. For an existing library, match its name and path variable.
 
+New installations use the **KiCad Library** folder in your system Documents directory, library name `MyLibrary` and variable `KLM_ROOT`. Saved settings take precedence. If you used an earlier default without saving it, select the original folder, library name and variable in **Settings** before importing.
+
 ## 1. Import a part by LCSC number
 
 ![EasyEDA search result for C16581 with symbol and footprint previews](images/easyeda.png)

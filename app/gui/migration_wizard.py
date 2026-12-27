@@ -7,7 +7,7 @@ Page 3: Progress — run migration, show per-component status
 """
 from __future__ import annotations
 
-from pathlib import Path
+from html import escape
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -28,7 +28,7 @@ from app.models.results import ImportResult, MigrationCandidate
 
 class IntroPage(QWizardPage):
 
-    def __init__(self, candidates: list[MigrationCandidate], parent=None):
+    def __init__(self, candidates: list[MigrationCandidate], config: AppConfig, parent=None):
         super().__init__(parent)
         self.setTitle("Migrate Existing Components")
         self.setSubTitle(
@@ -58,11 +58,13 @@ class IntroPage(QWizardPage):
         note.setStyleSheet("padding: 8px; background: #fef9e7; border: 1px solid #f0c040;")
         layout.addWidget(note)
 
+        name = escape(config.kicad_sym_lib_name)
+        variable = escape(config.path_variable_name)
         kicad_note = QLabel(
             "After migration, add these to KiCad:<br>"
-            "• <b>Symbol library:</b> MyLibrary.kicad_sym<br>"
-            "• <b>Footprint library:</b> MyLibrary.pretty<br>"
-            "• <b>Path variable:</b> KLM_ROOT → library root path"
+            f"• <b>Symbol library:</b> {name}.kicad_sym<br>"
+            f"• <b>Footprint library:</b> {name}.pretty<br>"
+            f"• <b>Path variable:</b> {variable} → library root path"
         )
         kicad_note.setWordWrap(True)
         kicad_note.setStyleSheet("padding: 8px; background: #eaf4fb; border: 1px solid #aed6f1;")
@@ -281,7 +283,7 @@ class MigrationWizard(QWizard):
         self.setMinimumSize(640, 520)
         self.setWizardStyle(QWizard.WizardStyle.ModernStyle)
 
-        self._intro_page = IntroPage(candidates)
+        self._intro_page = IntroPage(candidates, config)
         self._review_page = ReviewPage(candidates)
         self._progress_page = ProgressPage()
 

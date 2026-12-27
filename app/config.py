@@ -6,14 +6,28 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from PySide6.QtCore import QStandardPaths
+
 _DEFAULT_CONFIG_PATH = Path.home() / ".config" / "kicad_library_manager" / "config.json"
 
-_DEFAULTS = {
-    "library_root": str(Path.home() / "Documents" / "KiCad Library"),
-    "kicad_sym_lib_name": "MyLibrary",
-    "path_variable_name": "KLM_ROOT",
-    "archive_zips": True,
-}
+DEFAULT_LIBRARY_NAME = "MyLibrary"
+DEFAULT_PATH_VARIABLE = "KLM_ROOT"
+
+
+def downloads_dir() -> Path:
+    location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+    return Path(location) if location else Path.home() / "Downloads"
+
+
+def _defaults() -> dict:
+    location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation)
+    documents = Path(location) if location else Path.home() / "Documents"
+    return {
+        "library_root": str(documents / "KiCad Library"),
+        "kicad_sym_lib_name": DEFAULT_LIBRARY_NAME,
+        "path_variable_name": DEFAULT_PATH_VARIABLE,
+        "archive_zips": True,
+    }
 
 
 class AppConfig:
@@ -21,7 +35,7 @@ class AppConfig:
 
     def __init__(self, config_path: Path = _DEFAULT_CONFIG_PATH):
         self._path = config_path
-        self._data: dict = dict(_DEFAULTS)
+        self._data: dict = _defaults()
         self._load()
 
     # ------------------------------------------------------------------ #

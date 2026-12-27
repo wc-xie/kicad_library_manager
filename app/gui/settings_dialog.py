@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout,
 )
 
-from app.config import AppConfig
+from app.config import AppConfig, DEFAULT_LIBRARY_NAME, DEFAULT_PATH_VARIABLE
 from app.importer.easyeda import validate_name
 
 
@@ -46,7 +46,7 @@ class SettingsDialog(QDialog):
             "",
             QLabel(
                 "<small>Name used for the .kicad_sym file and .pretty folder "
-                "(e.g. <b>MyLibrary</b>).</small>"
+                f"(e.g. <b>{DEFAULT_LIBRARY_NAME}</b>).</small>"
             ),
         )
 
@@ -57,7 +57,7 @@ class SettingsDialog(QDialog):
             "",
             QLabel(
                 "<small>Set this variable in KiCad → Preferences → Configure Paths "
-                "to point to the library root (e.g. <b>KLM_ROOT</b>).</small>"
+                f"to point to the library root (e.g. <b>{DEFAULT_PATH_VARIABLE}</b>).</small>"
             ),
         )
 

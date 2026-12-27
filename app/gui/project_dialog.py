@@ -6,7 +6,6 @@ BomExportDialog      — preview + CSV export for a project's component list.
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -16,6 +15,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from app.config import downloads_dir
 from app.library.metadata import ComponentMetadata
 
 
@@ -320,7 +320,7 @@ class BomExportDialog(QDialog):
         default_name = self._proj_name.replace(" ", "_") + "_BOM.csv"
         path, _ = QFileDialog.getSaveFileName(
             self, "Export BOM CSV",
-            str(Path.home() / "Downloads" / default_name),
+            str(downloads_dir() / default_name),
             "CSV files (*.csv)"
         )
         if not path:

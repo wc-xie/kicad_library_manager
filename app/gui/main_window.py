@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QSizePolicy, QStatusBar, QToolBar, QVBoxLayout, QWidget,
 )
 
-from app.config import AppConfig
+from app.config import AppConfig, downloads_dir
 from app.gui.component_table import ComponentTable
 from app.gui.batch_dialog import BatchDialog
 from app.gui.cad_dialog import CadDialog
@@ -280,7 +280,7 @@ class MainWindow(QMainWindow):
 
     def _on_import(self) -> None:
         paths, _ = QFileDialog.getOpenFileNames(
-            self, "Add KiCad downloads", str(Path.home() / "Downloads"),
+            self, "Add KiCad downloads", str(downloads_dir()),
             "KiCad files (*.zip *.kicad_mod *.kicad_sym *.step *.stp *.STEP *.STP);;All files (*)")
         if paths:
             self._show_cad(paths=[Path(p) for p in paths])

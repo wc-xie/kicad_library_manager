@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import Qt, QStandardPaths, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from app.config import downloads_dir
 from app.gui.cad_preview import Drawing, planar, wireframe
 from app.importer.cad import EXT, KINDS, PORTALS, catalog, portal_url, stage_easy
 from app.importer.cad_batch import Match, apply, exact, match_online, needs, scan
@@ -81,7 +82,7 @@ class CadDialog(QDialog):
         self.scope = None if scope is None else {r.mpn for r in scope}
         self.temp = tempfile.TemporaryDirectory(prefix="klm-cad-")
         self.folder = Path(self.temp.name)
-        self.downloads = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation))
+        self.downloads = downloads_dir()
         self.matches, self.messages, self.hits, self.preview_cache = [], [], [], {}
         self.job = None
         self.summary = ""

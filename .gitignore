@@ -18,4 +18,5 @@ dist/
 *.kicad_mod
 *.pretty/
 metadata.json
+/config.json
 EasyEDA-Updates/

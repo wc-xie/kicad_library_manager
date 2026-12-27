@@ -15,14 +15,13 @@ from app.parsers.sym_file import SymLibraryFile
 
 # Directories that are NOT component folders
 _SKIP_DIRS = frozenset([
-    "3dmodels", "source", "EasyEDA-Updates", 
+    "3dmodels", "source", "EasyEDA-Updates",
 ])
 
 
 class MigrationScanner:
     """
     Scans existing library folders and produces MigrationCandidates.
-    Handles all real-world edge cases found in the actual library.
     """
 
     def __init__(self, manager: LibraryManager):
@@ -47,7 +46,7 @@ class MigrationScanner:
                 continue
             if folder.name in skip or folder.name.startswith("."):
                 continue
-            if folder.suffix == ".pretty":
+            if folder.suffix.lower() == ".pretty":
                 continue
 
             candidate = self._scan_folder(folder)
