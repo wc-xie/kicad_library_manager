@@ -11,6 +11,7 @@ from app.importer.easyeda import (
     EasyPart, convert_footprint, convert_symbol, download_step, validate_name,
 )
 from app.library.library_manager import LibraryManager
+from app.library.symbol_store import backup_symbols
 from app.parsers.mod_file import FootprintFile
 from app.parsers.sexp import SExpQuery
 from app.parsers.sym_file import SymbolDefinition, SymLibraryFile
@@ -185,6 +186,8 @@ def import_part(manager: LibraryManager, part: EasyPart, name: str,
                 entry["easyeda"] = info
                 files[meta_path] = tmp / "metadata.json"
                 metadata.save(files[meta_path])
+            if sym_path in files and sym_path == manager.sym_lib_path and sym_path.exists():
+                backup_symbols(manager, {sym_path: sym_path.read_bytes()})
             _commit(files, stamps)
     finally:
         manager.invalidate_cache()

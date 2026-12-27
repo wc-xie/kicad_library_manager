@@ -15,7 +15,7 @@ from app.parsers.sym_file import SymLibraryFile
 
 # Directories that are NOT component folders
 _SKIP_DIRS = frozenset([
-    "3dmodels", "source", "EasyEDA-Updates",
+    "3dmodels", "source", "EasyEDA-Updates", "backups",
 ])
 
 

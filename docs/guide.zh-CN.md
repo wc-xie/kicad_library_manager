@@ -49,5 +49,11 @@
 ## 5. 在 KiCad 中使用
 
 - 在“配置路径”中将 `DEMO_ROOT` 指向库根目录。生成 `Demo.pretty` 和 `Demo.kicad_sym` 后，分别加入封装库表和符号库表。
-- **Find CAD** 和 **Batch Update** 保留已有文件。管理器自动读取 `EasyEDA-Updates/Demo/` 下的新增符号库。在 KiCad 中使用时，需将这些 `.kicad_sym` 文件单独加入符号库表。
+- **Find CAD** 和 **Batch Update** 新增的符号统一追加到 `Demo.kicad_sym`，保留原有符号定义，并在修改前备份到 `backups/`。KiCad 只需注册主符号库。
 - 在 KiCad 中检查封装引用、STEP 路径、原点和方向。补入文件不会改写原有引用。
+
+## 升级已有元件库
+
+点击 **Merge symbols** 合并旧版增量符号库。操作会先备份主库及输入文件，遇到定义冲突时停止。合并后的输入文件保留为 `.kicad_sym.merged` 归档，重复执行不会再修改主库。合并后请在 KiCad 中重新加载符号库。
+
+状态栏分别显示元件、符号、封装和模型数量。只有封装或模型的记录不会出现在 KiCad 的符号选择器中。

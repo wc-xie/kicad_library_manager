@@ -17,7 +17,7 @@ The selected **AMS1117-3.3** has a symbol. The two crosses mark a missing footpr
 | A library with gaps | **Batch Update** | Preview missing fields, categories and CAD files for parts with LCSC numbers. |
 | A collection to organize | **Library** | Filter by category, assign groups and track parts by project. |
 
-**Find CAD** and **Batch Update** only add missing resources. The single-part **EasyEDA** workflow can update existing data after confirmation.
+New symbols enter the primary library with a backup. **Merge symbols** consolidates older incremental libraries. **Find CAD** and **Batch Update** keep existing definitions and only add missing resources. The single-part **EasyEDA** workflow can update existing data after confirmation.
 
 ## Get started
 

@@ -19,6 +19,7 @@ from app.importer.easyeda import (
 )
 from app.importer.easyeda_importer import _properties
 from app.library.inventory import LibraryInventory
+from app.library.symbol_store import append_symbols
 from app.library.library_manager import LibraryManager
 from app.library.supplements import FIELDS, missing
 from app.models.component import ComponentRecord
@@ -222,7 +223,7 @@ def _save_assets(manager, root, rec, plan, result, tmp, symbols, step_fetch):
 
 def apply_batch(manager: LibraryManager, plans: list[Plan], *, stop=None,
                 progress=None, step_fetch=download_step) -> list[Result]:
-    """Recheck the live library, add missing assets and publish one delta per batch."""
+    """Recheck the live library, add missing assets and append symbols to the primary library."""
     stop = stop or Event()
     validate_name(manager.library_name)
     root = manager.library_root.resolve()
@@ -278,8 +279,7 @@ def apply_batch(manager: LibraryManager, plans: list[Plan], *, stop=None,
                 manager.invalidate_cache()
                 if any(manager.has_symbol(s.name) for s in check.symbols()):
                     raise ValueError("New symbols appeared during download. Preview again.")
-                target = manager.updates_dir / f"EasyEDA-{stamp}.kicad_sym"
-                _create(root, target, path.read_bytes())
+                append_symbols(manager, check)
                 for s in check.symbols():
                     by_name[s.name].added.append("symbol")
             except Exception as exc:

@@ -125,6 +125,10 @@ class MainWindow(QMainWindow):
 
         toolbar.addSeparator()
 
+        merge_action = QAction("Merge symbols…", self)
+        merge_action.triggered.connect(self._on_merge_symbols)
+        toolbar.addAction(merge_action)
+
         settings_action = QAction("Settings…", self)
         settings_action.triggered.connect(self._on_settings)
         toolbar.addAction(settings_action)
@@ -338,6 +342,23 @@ class MainWindow(QMainWindow):
         wizard.exec()
         self._refresh_table()
 
+    def _on_merge_symbols(self) -> None:
+        from app.library.symbol_store import consolidate
+        if QMessageBox.question(
+            self, "Merge legacy symbols",
+            "Merge legacy symbol libraries into the primary library? "
+            "A backup is created first. Conflicting definitions stop the merge."
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            added, backup, duplicates = consolidate(self._manager)
+            self._refresh_table()
+            QMessageBox.information(self, "Symbols merged",
+                f"Added {len(added)} symbols. Identical duplicates: {len(duplicates)}."
+                + (f"\nBackup: {backup}" if backup else "\nThe primary library is already current."))
+        except Exception as exc:
+            QMessageBox.warning(self, "Merge failed", str(exc))
+
     def _on_settings(self) -> None:
         dlg = SettingsDialog(self._config, parent=self)
         if dlg.exec() == SettingsDialog.DialogCode.Accepted:
@@ -440,4 +461,7 @@ class MainWindow(QMainWindow):
         self._sidebar.refresh(meta, counts)
 
         n = len(records)
-        self._status.showMessage(f"{n} component{'s' if n != 1 else ''} in library")
+        self._status.showMessage(
+            f"{n} components · {sum(r.has_symbol for r in self._records)} symbols · "
+            f"{sum(r.has_footprint for r in self._records)} footprints · "
+            f"{sum(r.has_3d_model for r in self._records)} 3D models")

@@ -63,7 +63,7 @@ class BatchTests(unittest.TestCase):
         self.assertFalse(result.errors)
         self.assertIn("symbol", result.added)
         self.assertEqual(FootprintFile.load(self.fp).get_model_path(), self.manager.build_model_ref(self.name))
-        self.assertFalse(self.manager.sym_lib_path.exists())
+        self.assertTrue(self.manager.sym_lib_path.exists())
         library = self.manager.symbol_owner(self.name)
         self.assertEqual(library.get_symbol(self.name).get_property("Footprint"), "Demo:TEST-01")
         self.assertTrue(self.manager.has_symbol(self.name))
@@ -164,7 +164,7 @@ class BatchTests(unittest.TestCase):
         self.apply(plans)
         self.assertTrue(self.manager.has_symbol("Standalone"))
         self.assertFalse(self.fp.exists() or self.step.exists())
-        self.assertEqual(len(self.manager.supplements()), 1)
+        self.assertEqual(len(self.manager.supplements()), 0)
 
     def test_bad_names_and_symlinks(self):
         self.assertTrue(preview([ComponentRecord("../Outside", jlc_no="C123")], fetch=self.lookup)[0].error)

@@ -185,7 +185,7 @@ class CadDialog(QDialog):
         actions.addWidget(self.apply_btn)
         box.addLayout(actions)
         footer = QHBoxLayout()
-        self.status = label("Only missing resources will be added. Existing files stay unchanged.")
+        self.status = label("Only missing resources are added. Symbols enter the primary library with a backup.")
         self.status.setMaximumHeight(58)
         footer.addWidget(self.status, 1)
         self.details = button("Details", self.log)
@@ -541,7 +541,7 @@ class CadDialog(QDialog):
                 self.messages.append(f"{r.name} · {m.status} · " + ", ".join(r.added + r.notes))
         count = sum(bool(r.added) for r in results)
         errors = sum(bool(r.errors) for r in results)
-        self.summary = f"{count} updated · {errors} with errors · Existing files preserved"
+        self.summary = f"{count} updated · {errors} with errors · Existing definitions preserved"
         self.refresh()
         self.status.setText(self.summary)
 

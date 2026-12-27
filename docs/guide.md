@@ -49,5 +49,11 @@ This is an alternative to steps 2–3 for parts with LCSC numbers.
 ## 5. Use the files in KiCad
 
 - In **Configure Paths**, point `DEMO_ROOT` to the library root. Register `Demo.pretty` in the footprint library table and `Demo.kicad_sym` in the symbol library table when present.
-- **Find CAD** and **Batch Update** preserve existing files. Register any new `.kicad_sym` files under `EasyEDA-Updates/Demo/` separately. The manager reads them automatically.
+- New symbols from **Find CAD** and **Batch Update** are appended to `Demo.kicad_sym`. Existing symbol definitions are preserved, with a backup under `backups/` before a change. Register only the primary symbol library in KiCad.
 - Check the footprint reference, STEP link, origin and orientation in KiCad. Adding a file does not change an existing reference.
+
+## Upgrade an existing library
+
+Click **Merge symbols** to consolidate symbols from older incremental libraries. The operation backs up the primary library and inputs, stops on conflicting definitions and archives the merged inputs as `.kicad_sym.merged`. Running it again makes no changes. Reload the library in KiCad after merging.
+
+The status bar reports component, symbol, footprint and model counts separately. Components with only a footprint or model do not appear in KiCad’s symbol chooser.

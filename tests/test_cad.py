@@ -96,7 +96,7 @@ class CadTest(unittest.TestCase):
         self.assertEqual(row.footprint_ref, "TestLib:TEST-01")
         self.assertEqual(row.asset_sources, dict.fromkeys(plan.picks, SNAP))
         self.assertTrue(row.has_symbol and row.has_footprint and row.has_3d_model)
-        self.assertFalse(self.manager.sym_lib_path.exists())
+        self.assertTrue(self.manager.sym_lib_path.exists())
         self.assertIn("xyz 0 0 1", self.manager.get_footprint_path(row.mpn).read_text())
         self.assertTrue(list(self.manager.source_dir.glob("*.zip")))
         before = self.before()
@@ -120,7 +120,10 @@ class CadTest(unittest.TestCase):
         self.assertEqual(row.groups, ["RF"])
         self.assertEqual(row.source.value, UL)
         for p, data in before.items():
-            self.assertEqual(p.read_bytes(), data)
+            if p == self.manager.sym_lib_path:
+                self.assertTrue(any(b.read_bytes() == data for b in (self.manager.library_root / "backups").rglob(p.name)))
+            else:
+                self.assertEqual(p.read_bytes(), data)
 
     def test_variant_conflicts_and_alternatives(self):
         plan = self.plan(self.snap)

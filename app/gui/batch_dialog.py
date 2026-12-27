@@ -67,7 +67,7 @@ class BatchDialog(QDialog):
         font.setPointSize(16)
         title.setFont(font)
         layout.addWidget(title)
-        note = QLabel("Existing files and manual groups stay unchanged. New fields and symbols go to "
+        note = QLabel("Existing symbols and manual groups are kept. New symbols enter the primary library with a backup. Details go to "
                       "EasyEDA-Updates. Only components with an LCSC number are queried.")
         note.setWordWrap(True)
         layout.addWidget(note)
@@ -263,7 +263,7 @@ class BatchDialog(QDialog):
             failed = sum(bool(r.errors) for r in job.result)
             prefix = "Stopped · " if job.stop.is_set() else ""
             noun = "component" if total == 1 else "components"
-            self.summary = f"{prefix}{total} {noun} updated · {failed} with errors · Existing files preserved"
+            self.summary = f"{prefix}{total} {noun} updated · {failed} with errors · Existing definitions preserved"
             self.status.setText(self.summary)
             self.plans = []
             self.preview_btn.setText("Check again")

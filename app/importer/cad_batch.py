@@ -14,6 +14,7 @@ from app.importer.batch_update import Result, _create
 from app.importer.cad import Asset, KINDS, catalog, pads_of, pins_of, stage_easy, stage_file
 from app.importer.easyeda import normalize_number, validate_name
 from app.library.inventory import LibraryInventory
+from app.library.symbol_store import append_symbols
 from app.library.supplements import missing
 from app.models.component import ComponentRecord
 from app.parsers.mod_file import FootprintFile
@@ -190,7 +191,7 @@ def _footprint(manager, name, asset):
 
 
 def apply(manager, matches, stop=None, progress=None, *, archive_zips=True):
-    """Recheck the live inventory, then create files exclusively. Keep a per-asset receipt."""
+    """Recheck the live inventory, append symbols with a backup and create missing assets."""
     stop = stop or Event()
     validate_name(manager.library_name)
     root = manager.library_root.resolve()
@@ -254,8 +255,7 @@ def apply(manager, matches, stop=None, progress=None, *, archive_zips=True):
             manager.invalidate_cache()
             if any(manager.has_symbol(n) for n in pending):
                 raise ValueError("Symbol appeared during import. Preview again.")
-            path = manager.updates_dir / f"CAD-{stamp}.kicad_sym"
-            _create(root, path, symbols.as_bytes())
+            append_symbols(manager, symbols)
             for result in pending.values():
                 result.added.append("symbol")
         except Exception as exc:

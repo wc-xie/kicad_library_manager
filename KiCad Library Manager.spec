@@ -54,6 +54,6 @@ if sys.platform == "darwin":
         coll,
         name='KiCad Library Manager.app',
         icon=None,
-        info_plist={'CFBundleShortVersionString': '1.2.1', 'CFBundleVersion': '121'},
+        info_plist={'CFBundleShortVersionString': '1.3.0', 'CFBundleVersion': '130'},
         bundle_identifier='org.kicad-library-manager.desktop',
     )
